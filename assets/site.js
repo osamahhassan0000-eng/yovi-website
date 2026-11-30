@@ -185,7 +185,6 @@
     /* live platform frame lifts in */
 
     /* footer mark rises */
-    G.fromTo(".bigmark", { yPercent: 40, scaleY: .7 }, { yPercent: 0, scaleY: 1, ease: "none", scrollTrigger: { trigger: "footer", start: "top bottom", end: "bottom bottom", scrub: true } });
     addEventListener("load", () => ST.refresh());
   } else {
   }
@@ -212,46 +211,6 @@
 
   /* logo wall: liquid stagger reveal */
   $$(".btn").forEach(b => b.addEventListener("pointerenter", ev => { const r = b.getBoundingClientRect(); b.style.setProperty("--bx", (ev.clientX - r.left) + "px"); b.style.setProperty("--by", (ev.clientY - r.top) + "px"); }));
-  /* blueprints draw themselves in as each section arrives, then drift slowly */
-  if (OK) $$(".bp").forEach(bp => {
-    const sec = bp.parentElement.closest("section,footer") || bp.parentElement;
-    G.fromTo(bp, { "--d": "0%" }, { "--d": "100%", ease: "none", scrollTrigger: { trigger: sec, start: "top 85%", end: "top 15%", scrub: 1 } });
-    G.fromTo($("img", bp), { yPercent: -6 }, { yPercent: 6, ease: "none", scrollTrigger: { trigger: sec, start: "top bottom", end: "bottom top", scrub: true } });
-  });
-  /* platform cover: brand intro → liquid reveal into the live experience, replays on re-entry */
-  (() => {
-    const lc = $(".live-cover"); if (!lc) return; const v = $(".lc-vid", lc); let tm;
-    new IntersectionObserver(es => es.forEach(en => {
-      clearTimeout(tm);
-      if (en.isIntersecting) { lc.classList.remove("open"); if (v && !v.dataset.ok) { v.load(); v.dataset.ok = 1; } tm = setTimeout(() => { lc.classList.add("open"); v && v.play().catch(() => {}); }, 2600); }
-      else { lc.classList.remove("open"); v && v.pause(); }
-    }), { threshold: .45 }).observe(lc);
-  })();
-  /* artistic layer */
-  (() => {
-    /* 4 — sections arrive through a soft glass edge */
-    if (OK) $$(".clients,.chapters,.work,.film,.contact,footer,.pause").forEach(sec =>
-      G.fromTo(sec, { "--rv": "0%" }, { "--rv": "100%", ease: "none", scrollTrigger: { trigger: sec, start: "top 100%", end: "top 35%", scrub: .6 } }));
-    /* 8 — quiet pauses: word breathes in */
-    if (OK) $$(".pause").forEach(p => G.fromTo($(".pz-w", p), { letterSpacing: ".25em", opacity: 0, filter: "blur(16px)" }, { letterSpacing: "0em", opacity: 1, filter: "blur(0px)", ease: "none",
-      scrollTrigger: { trigger: p, start: "top 75%", end: "center 55%", scrub: 1 } }));
-    /* 7 — cursor dot that becomes a lens over renders, revealing the drawing beneath */
-    const cur = $(".cur");
-    if (false) {
-      const qx = G.quickTo(cur, "x", { duration: .35, ease: "power3" }), qy = G.quickTo(cur, "y", { duration: .35, ease: "power3" });
-      addEventListener("pointermove", ev => {
-        qx(ev.clientX); qy(ev.clientY);
-        const u = ev.target.closest && ev.target.closest(".shot .ur");
-        cur.classList.toggle("lens", !!u); cur.classList.toggle("act", !u && !!(ev.target.closest && ev.target.closest("a,button")));
-        $$(".shot .ur.hov").forEach(x => x !== u && x.classList.remove("hov"));
-        if (u) { const r = u.getBoundingClientRect(); u.classList.add("hov"); u.style.setProperty("--cx", (ev.clientX - r.left) + "px"); u.style.setProperty("--cy", (ev.clientY - r.top) + "px"); }
-      }, { passive: true });
-      addEventListener("scroll", () => { cur.classList.remove("lens"); $$(".shot .ur.hov").forEach(x => x.classList.remove("hov")); }, { passive: true });
-      document.body.classList.add("has-cur");
-    }
-    /* 10 — footer wordmark liquid fill */
-    if (OK) G.fromTo("footer .bigmark", { "--fill": "0%" }, { "--fill": "100%", ease: "none", scrollTrigger: { trigger: "footer", start: "top 70%", end: "bottom bottom", scrub: 1 } });
-  })();
   /* liquid: scroll tube + pointer light on glass */
   (() => {
     const root = document.documentElement;
@@ -270,7 +229,7 @@
   (() => {
     const rows = $$(".mrow"); if (!rows.length) return;
     let boost = 0, lastY = scrollY;
-    addEventListener("scroll", () => { boost = G.utils.clamp(-30, 30, boost + (scrollY - lastY) * .15); lastY = scrollY; }, { passive: true });
+    
     rows.forEach(r => { r.x = 0; r.slow = 1; r.addEventListener("pointerenter", () => r.slow = .15); r.addEventListener("pointerleave", () => r.slow = 1); });
     G.ticker.add((t, dt) => {
       boost *= .92;
@@ -278,15 +237,10 @@
         const tr = r.firstElementChild, w = tr.scrollWidth / 3, dir = +r.dataset.dir * (RTL ? -1 : 1);
         r.x -= dir * (.045 * dt * r.slow + Math.abs(boost) * (innerWidth < 760 ? .25 : .9) * r.slow);
         if (r.x <= -w) r.x += w; if (r.x > 0) r.x -= w;
-        tr.style.transform = innerWidth < 760 ? `translate3d(${r.x}px,0,0)` : `translate3d(${r.x}px,0,0) skewX(${(-boost * .25).toFixed(2)}deg)`;
+        tr.style.transform = `translate3d(${r.x}px,0,0)`;
       });
     });
-    if (OK) {
-      const tl = G.timeline({ scrollTrigger: { trigger: ".cl-stage", start: "top 88%", end: "top 35%", scrub: 1 } });
-      rows.forEach((r, i) => tl.fromTo(r, { xPercent: (i ? -1 : 1) * (RTL ? -1 : 1) * (innerWidth < 760 ? 20 : 45), opacity: 0, filter: "blur(14px)", scale: .9 }, { xPercent: 0, opacity: 1, filter: "blur(0px)", scale: 1, ease: "power3.out", duration: 1 }, i * .12));
-      tl.fromTo(".ce-row b", { x: -60, opacity: 0 }, { x: 0, opacity: .85, stagger: .08, duration: .6 }, .3)
-        .fromTo([".ce-disc", ".ce-ring"], { scale: .4, opacity: 0 }, { scale: 1, opacity: (k) => k === 2 ? .5 : .7, duration: .9 }, .1);
-    }
+    if (OK) G.from(".cl-stage .mrow", { opacity: 0, y: 24, duration: 1, ease: "power2.out", stagger: .12, scrollTrigger: { trigger: ".cl-stage", start: "top 85%", once: true } });
   })();
   /* ---------- clients: logos orbit on a flattened ellipse; drag to spin ---------- */
   const orbit = $(".orbit");
@@ -313,7 +267,42 @@
 
   /* ---------- live platform: load iframe on click ---------- */
   const live = $(".live");
-  if (live) $(".live-cover", live).addEventListener("click", () => { const f = $("iframe", live); if (!f.src) f.src = f.dataset.src; live.classList.add("on"); if (lenis) lenis.stop(); });
+  if (live) {
+    const f = $("iframe", live), MOBL = () => innerWidth < 761;
+    let ph = null;
+    const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const enterMax = () => {
+      if (live.classList.contains("max")) return;
+      const r = live.getBoundingClientRect();
+      ph = document.createElement("div"); ph.className = "lv-ph"; ph.style.height = (live._home ? 0 : r.height) + "px"; (live._home ? document.body : live.parentElement).appendChild(ph);
+      live.classList.add("max"); document.documentElement.classList.add("lv-lock"); lenis && lenis.stop();
+      G.fromTo(live, { top: r.top, left: r.left, width: r.width, height: r.height, borderRadius: 22 },
+        { top: 0, left: 0, width: innerWidth, height: innerHeight, borderRadius: 0, duration: .9, ease: "expo.inOut", clearProps: "top,left,width,height,borderRadius" });
+      const rq = live.requestFullscreen || live.webkitRequestFullscreen; if (rq && !MOBL()) rq.call(live).catch?.(() => {});
+    };
+    let closing = false;
+    const exitMax = () => {
+      if (!live.classList.contains("max") || closing) return; closing = true;
+      if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      const r = MOBL() ? { top: innerHeight, left: 0, width: innerWidth, height: innerHeight * .6 } : ph.getBoundingClientRect();
+      G.to(live, { top: r.top, left: r.left, width: r.width, height: r.height, borderRadius: 22, duration: .8, ease: "expo.inOut", onComplete: () => {
+        live.classList.remove("max"); G.set(live, { clearProps: "all" }); ph.remove(); ph = null;
+        if (live._home) { live._home.insertBefore(live, live._next); live._home = null; f.removeAttribute("src"); live.classList.remove("on"); }
+        document.documentElement.classList.remove("lv-lock"); lenis && lenis.start(); closing = false; } });
+    };
+    $(".live-cover", live).addEventListener("click", () => {
+      if (MOBL() && !f.src && live.parentElement !== document.body) { live._home = live.parentElement; live._next = live.nextSibling; document.body.appendChild(live); }
+      if (!f.src) { f.src = f.dataset.src; live.classList.add("loading"); f.addEventListener("load", () => live.classList.remove("loading"), { once: true }); }
+      live.classList.add("on");
+      if (MOBL()) enterMax();
+    });
+    const lo = $(".live-open");
+    if (lo) lo.addEventListener("click", ev => { if (!MOBL()) return; ev.preventDefault(); $(".live-cover", live).click(); });
+    $(".lv-max", live).addEventListener("click", () => live.classList.contains("max") ? exitMax() : enterMax());
+    $(".lv-x", live).addEventListener("click", exitMax);
+    addEventListener("keydown", e => { if (e.key === "Escape") exitMax(); });
+    document.addEventListener("fullscreenchange", () => { if (!fsEl() && live.classList.contains("max")) exitMax(); });
+  }
   if (live && lenis) live.addEventListener("pointerleave", () => lenis.start());
 
   /* ---------- dialogs ---------- */
@@ -335,7 +324,24 @@
       return (AR ? "مرحباً يوفي،\n" : "Hello YOVI,\n") + k.map((x, i) => vals[i] ? x + ": " + vals[i] : "").filter(Boolean).join("\n");
     };
     form.addEventListener("submit", ev => { ev.preventDefault(); const t = compose(); if (t) location.href = "https://wa.me/966565654408?text=" + encodeURIComponent(t); });
-    const m = $("#send-mail"); if (m) m.addEventListener("click", () => { const t = compose(); if (t) location.href = "mailto:hello@yovistudios.com?subject=" + encodeURIComponent(AR ? "استفسار من الموقع" : "Website enquiry") + "&body=" + encodeURIComponent(t); });
+    /* email: delivered straight to the YOVI inbox (FormSubmit relay, no mail app needed) */
+    const m = $("#send-mail");
+    if (m) m.addEventListener("click", async () => {
+      const t = compose(); if (!t) return;
+      const d = Object.fromEntries(new FormData(form)), lbl = m.querySelector("span") || m, old = lbl.textContent;
+      if (d._honey) return;
+      m.disabled = true; lbl.textContent = AR ? "جارٍ الإرسال…" : "Sending…";
+      try {
+        const r = await fetch("https://formsubmit.co/ajax/hello@yovistudios.com", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ _subject: (AR ? "استفسار من الموقع — " : "Website enquiry — ") + clean(d.name), _template: "table", _captcha: "false",
+            name: clean(d.name), company: clean(d.company), role: clean(d.role), mobile: clean(d.phone), email: clean(d.email), interested_in: clean(d.service), message: clean(d.message), page: location.href }) });
+        if (!r.ok) throw 0;
+        form.reset(); err.style.color = "var(--mint)"; err.textContent = AR ? "تم الإرسال. سنعود إليك خلال يوم عمل." : "Sent. We'll get back to you within one working day.";
+      } catch (e) {
+        err.style.color = ""; err.textContent = AR ? "تعذّر الإرسال. جرّب واتساب أو راسلنا على hello@yovistudios.com" : "Couldn't send. Try WhatsApp or email hello@yovistudios.com";
+      }
+      m.disabled = false; lbl.textContent = old;
+    });
   }
   const yr = $("#year"); if (yr) yr.textContent = new Date().getFullYear();
 })();
