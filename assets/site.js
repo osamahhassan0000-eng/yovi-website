@@ -172,9 +172,13 @@
 
 
     /* unbuilt → real: each render wipes from drawing to photoreal as it crosses the frame */
-    $$(".shot .ur").forEach(u => G.fromTo(u, { "--p": "0%" }, { "--p": "100%", ease: "none",
-      scrollTrigger: MOB ? { trigger: u, start: "top 85%", end: "top 35%", scrub: true, onUpdate: s => u.classList.toggle("done", s.progress > .995 || s.progress < .005) } : { trigger: u, containerAnimation: trackTw, start: RTL ? "right 92%" : "left 92%", end: RTL ? "right 40%" : "left 40%", scrub: true,
-        onUpdate: s => u.classList.toggle("done", s.progress > .995 || s.progress < .005) } }));
+    /* gallery: each render opens from a soft rounded window and settles (no blueprint) */
+    $$(".shot .rv").forEach(u => {
+      const img = $("img", u), st = MOB ? { trigger: u, start: "top 92%", end: "top 45%", scrub: true }
+        : { trigger: u, containerAnimation: trackTw, start: RTL ? "right 100%" : "left 100%", end: RTL ? "right 55%" : "left 55%", scrub: true };
+      G.fromTo(u, { clipPath: "inset(14% 10% 14% 10% round 40px)" }, { clipPath: "inset(0% 0% 0% 0% round 22px)", ease: "none", scrollTrigger: st });
+      G.fromTo(img, { scale: 1.28 }, { scale: 1, ease: "none", scrollTrigger: { ...st } });
+    });
     $$(".shot img").forEach(i => i.complete || i.addEventListener("load", () => ST.refresh(), { once: true }));
 
     /* film: inset frame grows to full screen */
