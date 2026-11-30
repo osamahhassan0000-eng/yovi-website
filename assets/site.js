@@ -339,7 +339,8 @@
         const r = await fetch("https://formsubmit.co/ajax/hello@yovistudios.com", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify({ _subject: (AR ? "استفسار من الموقع — " : "Website enquiry — ") + clean(d.name), _template: "table", _captcha: "false",
             name: clean(d.name), company: clean(d.company), role: clean(d.role), mobile: clean(d.phone), email: clean(d.email), interested_in: clean(d.service), message: clean(d.message), page: location.href }) });
-        if (!r.ok) throw 0;
+        const res = await r.json().catch(() => ({}));
+        if (!r.ok || String(res.success) !== "true") { console.warn("FormSubmit:", res.message || r.status); throw 0; }
         form.reset(); err.style.color = "var(--mint)"; err.textContent = AR ? "تم الإرسال. سنعود إليك خلال يوم عمل." : "Sent. We'll get back to you within one working day.";
       } catch (e) {
         err.style.color = ""; err.textContent = AR ? "تعذّر الإرسال. جرّب واتساب أو راسلنا على hello@yovistudios.com" : "Couldn't send. Try WhatsApp or email hello@yovistudios.com";
