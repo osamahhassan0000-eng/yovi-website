@@ -1160,3 +1160,4 @@ footer.ft .bigmark,footer.ft .f-cols,footer.ft .foot{display:none}
 @media (max-width:860px){.ft-main{grid-template-columns:1fr;gap:34px}.ft-nav{flex-direction:row;flex-wrap:wrap;gap:4px 22px}.ft-nav a{font-size:19px}.ft-base{flex-direction:column}}
 /* mobile: platform already full screen → hide maximize */
 @media (max-width:760px){.live.max .lv-max{display:none}}
+.ft-contact .v{align-self:flex-start;font:400 17px/1.3 "Neue Machina",sans-serif;letter-spacing:0;color:var(--black)}
