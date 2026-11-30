@@ -1091,3 +1091,4 @@ footer .f-cols a{padding:8px 0;display:block}
 /* chapters: tighter, no long empty blue */
 .chapters{height:300svh}
 }
+.cur{display:none!important}.has-cur .shot .ur.hov .rl{-webkit-mask-image:none;mask-image:none}

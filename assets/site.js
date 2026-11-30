@@ -237,7 +237,7 @@
       scrollTrigger: { trigger: p, start: "top 75%", end: "center 55%", scrub: 1 } }));
     /* 7 — cursor dot that becomes a lens over renders, revealing the drawing beneath */
     const cur = $(".cur");
-    if (cur && matchMedia("(hover:hover)").matches) {
+    if (false) {
       const qx = G.quickTo(cur, "x", { duration: .35, ease: "power3" }), qy = G.quickTo(cur, "y", { duration: .35, ease: "power3" });
       addEventListener("pointermove", ev => {
         qx(ev.clientX); qy(ev.clientY);
